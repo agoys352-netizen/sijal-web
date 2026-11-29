@@ -110,3 +110,11 @@
 
 /* Planning-first master road entry point */
 .simpang-road-picker-head strong{display:block}
+
+/* PRD v2.0 QA-04: required photo count feedback */
+.photo-requirement{font-size:12px;color:#526b86;padding:6px 2px}
+.photo-form-error{margin:0;font-size:12px}
+.stored-photo-preview{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#526b86}
+.stored-photo-preview>div{display:flex;flex-wrap:wrap;gap:6px}
+.stored-photo-preview img{width:72px;height:64px;object-fit:cover;border-radius:7px;border:1px solid #d9e5ef}
+.photo-input input:disabled{opacity:.55;cursor:not-allowed}
