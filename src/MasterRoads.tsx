@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
-import { Plus, ClipboardList, Search, RefreshCw, Route, MapPin, Pencil, Archive, LoaderCircle, AlertCircle, CheckCircle2, X, Filter, Trash2 } from 'lucide-react'
+import { Plus, Search, RefreshCw, Route, MapPin, Pencil, Archive, LoaderCircle, AlertCircle, CheckCircle2, X, Filter, Trash2 } from 'lucide-react'
 import './MasterRoads.css'
 type Road = { id:string; road_code:string; name:string; official_code:string|null; road_type:string; regency:string; district:string; width_avg_m:number|null; surface_type:string|null; description:string|null; status:'ACTIVE'|'INACTIVE'|'ARCHIVED'; created_by:string; created_at:string; updated_at:string }
 type RoadForm = { name:string; official_code:string; road_type:string; regency:string; district:string; width_avg_m:string; surface_type:string; description:string; status:Road['status'] }
@@ -8,7 +8,7 @@ const emptyForm:RoadForm={name:'',official_code:'',road_type:'Kabupaten',regency
 const statusText:Record<Road['status'],string>={ACTIVE:'Aktif',INACTIVE:'Nonaktif',ARCHIVED:'Arsip'}
 const roadTypes=['Nasional','Provinsi','Kabupaten','Kota','Desa','Lingkungan','Lainnya']
 const surfaces=['Aspal','Beton','Paving','Kerikil','Tanah','Lainnya']
-export default function MasterRoads({userId,onCreateSession}:{userId:string;onCreateSession?:()=>void}){
+export default function MasterRoads({userId}:{userId:string}){
  const [roads,setRoads]=useState<Road[]>([]),[roadSessions,setRoadSessions]=useState<Record<string,{sessions:any[];points:number}>>({}),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
  const [query,setQuery]=useState(''),[statusFilter,setStatusFilter]=useState('ALL'),[regencyFilter,setRegencyFilter]=useState('ALL'),[districtFilter,setDistrictFilter]=useState('ALL')
  const [formOpen,setFormOpen]=useState(false),[editing,setEditing]=useState<Road|null>(null),[form,setForm]=useState<RoadForm>(emptyForm),[detail,setDetail]=useState<Road|null>(null),[deleteTarget,setDeleteTarget]=useState<Road|null>(null),[deleteBusy,setDeleteBusy]=useState(false),[deleteBlocked,setDeleteBlocked]=useState('')
