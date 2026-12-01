@@ -29,10 +29,11 @@ export default function App(){
 
   useEffect(()=>{ if(!supabase)return; supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user??null));return()=>subscription.unsubscribe()},[])
   useEffect(()=>{if(user)loadSessions()},[user])
+  useEffect(()=>{const client=supabase;if(!client||!user)return;let timer:ReturnType<typeof setTimeout>|null=null;const refresh=()=>{if(timer)clearTimeout(timer);timer=setTimeout(()=>{timer=null;void loadSessions(false)},240)};const channel=client.channel('session-hub-realtime-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'survey_sessions'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'session_members'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'survey_points'},refresh).subscribe();return()=>{if(timer)clearTimeout(timer);client.removeChannel(channel)}},[user])
   useEffect(()=>{if((createOpen||linkSessionTarget)&&supabase){supabase.from('road_segments').select('id,road_code,name,regency,district,road_type').eq('status','ACTIVE').order('name').then(({data,error})=>{if(error){setError('Gagal memuat master ruas: '+error.message);setMasterRoads([])}else setMasterRoads(data||[])})}},[createOpen,linkSessionTarget])
-  async function loadSessions(){
+  async function loadSessions(showBusy=true){
     if(!supabase||!user)return
-    setBusy(true);setError('')
+    if(showBusy){setBusy(true);setError('')}
     try{
       const {data:members,error:memberErr}=await supabase.from('session_members').select('session_id,role').eq('user_id',user.id)
       if(memberErr)throw memberErr
@@ -42,7 +43,7 @@ export default function App(){
       if(sessionErr)throw sessionErr
       const {data:points}=await supabase.from('survey_points').select('session_id').in('session_id',ids)
       setSessions((rows??[]).map(s=>({...s,my_role:members?.find(m=>m.session_id===s.id)?.role,points_count:points?.filter(p=>p.session_id===s.id).length??0})))
-    }catch(e:any){setError(e.message??'Gagal mengambil sesi')}finally{setBusy(false)}
+    }catch(e:any){setError(e.message??'Gagal mengambil sesi')}finally{if(showBusy)setBusy(false)}
   }
   async function submitAuth(e:React.FormEvent){
     e.preventDefault();if(!supabase)return;setAuthBusy(true);setError('');setNotice('')
