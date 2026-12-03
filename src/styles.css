@@ -118,3 +118,59 @@
 .stored-photo-preview>div{display:flex;flex-wrap:wrap;gap:6px}
 .stored-photo-preview img{width:72px;height:64px;object-fit:cover;border-radius:7px;border:1px solid #d9e5ef}
 .photo-input input:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* Mobile field usability: keep Leaflet popups and map actions inside narrow viewports. */
+@media(max-width:600px){
+  .map-actions .primary-button,
+  .map-actions .secondary-button,
+  .map-actions .map-import-button{
+    min-height:44px;
+    min-width:0;
+    flex:1 1 calc(50% - 8px);
+    justify-content:center;
+    white-space:normal;
+    text-align:center;
+    line-height:1.25;
+  }
+  .sijal-leaflet{
+    height:52dvh;
+    min-height:300px;
+    max-height:none;
+  }
+  .point-list-panel{
+    max-height:min(42dvh,360px);
+    min-height:180px;
+  }
+  .leaflet-popup-content-wrapper{
+    max-width:calc(100vw - 36px);
+  }
+  .leaflet-popup-content{
+    max-width:calc(100vw - 64px);
+    margin:12px;
+  }
+  .asset-detail-popup{
+    width:min(260px,calc(100vw - 64px));
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .asset-popup-title{
+    flex-wrap:wrap;
+  }
+  .asset-popup-photos{
+    flex-wrap:wrap;
+  }
+  .asset-popup-photos img{
+    width:clamp(64px,27vw,92px);
+    height:clamp(56px,22vw,72px);
+  }
+  .asset-popup-actions{
+    flex-wrap:wrap;
+  }
+  .asset-popup-actions .asset-popup-nav,
+  .asset-popup-actions button{
+    min-height:44px;
+    justify-content:center;
+    flex:1 1 100%;
+  }
+}
