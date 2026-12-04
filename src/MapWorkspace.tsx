@@ -13,14 +13,14 @@ type Point={id:string;session_id:string;surveyor_id:string;surveyor_name:string;
 type TeamLocation={id:string;session_id:string;user_id:string;surveyor_name:string;latitude:number;longitude:number;accuracy_m:number|null;is_tracking:boolean;updated_at:string}
 const categories=['Rambu Peringatan','Rambu Larangan','Rambu Perintah','Rambu Petunjuk','RPPJ','PJU','Guardrail','Deleniator','Kaca Cembung / Cermin Tikungan','Halte','APILL','Marka Jalan','Pita Penggaduh','ZoSS','Water Barrier','Lainnya (Ketik Manual)']
 const conditions=['Baik','Baik, Tertutup Benda Lain','Kotor','Bengkok','Pudar','Rusak Ringan','Rusak Berat','Hilang','Lainnya (Ketik Manual)']
-const markerColors=['#f4b400','#dc2626','#1268e8','#0a9b57','#1147a9','#f59e0b','#1677c8','#f5c400','#f28a16','#1374d5','#e53935','#64798b','#f5c400','#0b9851','#f28a16','#64798b']
+const markerColors=['#f4b400','#dc2626','#1268e8','#0a9b57','#1147a9','#ffc107','#1677c8','#f5c400','#f28a16','#1374d5','#e53935','#64798b','#f5c400','#0b9851','#f28a16','#64798b']
 const markerSymbols=[
 '<path d="M20 7 32 29H8Z" fill="none" stroke="#13202d" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 13v8m0 4v1" stroke="#13202d" stroke-width="3.4" stroke-linecap="round"/>',
 '<circle cx="20" cy="20" r="14" fill="none" stroke="#fff" stroke-width="4"/><path d="M9 20h22" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
 '<path d="M20 8c-2 0-3.2 1.4-3 4l1.4 13h3.2L23 12c.2-2.6-1-4-3-4Z" fill="#fff"/><circle cx="20" cy="30" r="2.7" fill="#fff"/>',
 '<path d="M20 7 31 21H24v12h-8V21H9Z" fill="#fff"/>',
 '<path d="M12 31V10h7v7l10-9v9l-10 9v5Z" fill="#fff"/>',
-'<path d="M10 28h20v-3l-3-3H13l-3 3Z" fill="#fff"/><path d="M15 22v-9h8l3 9M12 29v3m16-3v3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
+'<path d="M12 32V18.5c0-3.3 2.2-5.2 5.5-5.2h2.2" fill="none" stroke="#142b55" stroke-width="3.2" stroke-linecap="round"/><path d="M18.8 13.4 27.5 9.8c1.8-.7 3.5.1 4.2 1.8l.5 1.2-10.5 4.1-2.9-3.5Z" fill="#142b55" stroke="#142b55" stroke-width="1.1" stroke-linejoin="round"/><path d="m24.8 17.5 2.1 5.2m1.1-6.3 3.5 5.1m-8.2-3.2.6 5.5" stroke="#ffe68a" stroke-width="2.5" stroke-linecap="round"/><path d="M10.2 32h4.1" stroke="#142b55" stroke-width="3.4" stroke-linecap="round"/>',
 '<path d="M6 12h28M6 20h28M6 28h28" stroke="#a9b7c6" stroke-width="4" stroke-linecap="round"/><path d="M10 8v24m24-24v24" stroke="#fff" stroke-width="3"/>',
 '<rect x="16" y="9" width="8" height="23" rx="3" fill="#20242a"/><rect x="16" y="14" width="8" height="5" fill="#facc15"/><rect x="16" y="24" width="8" height="5" fill="#facc15"/><rect x="15" y="5" width="10" height="7" rx="4" fill="#e53935"/>',
 '<circle cx="20" cy="20" r="12" fill="#dbeafe" stroke="#f97316" stroke-width="4"/><path d="M11 14 17 9 27 12 30 19 22 29 13 25Z" fill="#91b7e4"/>',
