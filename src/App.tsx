@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, ClipboardList, ChevronRight, LogOut, Map, MapPin, Plus, Users, Settings, Menu, Search, Lock, AlertCircle, Check, ArrowRight, CalendarDays, LoaderCircle, Radio, UserPlus, Navigation, ClipboardCheck, Trash2, BarChart3, Route, UserRound, ShieldCheck } from 'lucide-react'
+import { Activity, ClipboardList, ChevronRight, LogOut, Map, MapPin, Plus, Users, Settings, Menu, Search, Lock, AlertCircle, Check, ArrowRight, CalendarDays, LoaderCircle, Radio, UserPlus, Navigation, ClipboardCheck, Trash2, BarChart3, Route, UserRound, ShieldCheck, FileDown } from 'lucide-react'
+import { exportExcel, exportKml, exportKmz, type ExportPoint, type ExportSession } from './export'
 import { supabase, isSupabaseConfigured } from './lib/supabase'
 import MapWorkspace from './MapWorkspace'
 import DashboardAnalysis from './DashboardAnalysis'
@@ -21,7 +22,7 @@ export default function App(){
   const [user,setUser]=useState<any>(null),[authMode,setAuthMode]=useState<'login'|'signup'>('login')
   const [authName,setAuthName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('')
   const [authBusy,setAuthBusy]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
-  const [sessions,setSessions]=useState<SessionRow[]>([]),[createOpen,setCreateOpen]=useState(false),[joinOpen,setJoinOpen]=useState(false)
+  const [sessions,setSessions]=useState<SessionRow[]>([]),[createOpen,setCreateOpen]=useState(false),[joinOpen,setJoinOpen]=useState(false),[exportingSession,setExportingSession]=useState<string|null>(null)
   const [deleteTarget,setDeleteTarget]=useState<SessionRow|null>(null),[deleteBusy,setDeleteBusy]=useState(false),[deleteError,setDeleteError]=useState('')
   const [surveyType,setSurveyType]=useState('RUAS'),[studyArea,setStudyArea]=useState(''),[surveyDate,setSurveyDate]=useState(today()),[weather,setWeather]=useState('Cerah'),[weatherNote,setWeatherNote]=useState('')
   const [selectedSimpangRoadIds,setSelectedSimpangRoadIds]=useState<string[]>([]),[joinCode,setJoinCode]=useState(''),[masterRoads,setMasterRoads]=useState<{id:string;road_code:string;name:string;regency:string;district:string;road_type:string}[]>([]),[selectedRoadId,setSelectedRoadId]=useState('')
@@ -85,6 +86,32 @@ export default function App(){
     finally{setAccountDeleteBusy(false)}
   }
   async function copySessionCode(sessionCode:string){try{await navigator.clipboard.writeText(sessionCode);setNotice('Kode sesi '+sessionCode+' berhasil disalin. Bagikan kepada anggota surveyor.')}catch{setNotice('Kode sesi: '+sessionCode+' (silakan salin secara manual)')}}
+  async function exportSessionShortcut(session:SessionRow,kind:'xlsx'|'kml'|'kmz'){
+    if(!supabase||exportingSession)return
+    setExportingSession(session.id);setError('');setNotice('')
+    try{
+      const {data:members,error:memberError}=await supabase.from('session_members').select('member_name,role').eq('session_id',session.id)
+      if(memberError)throw memberError
+      const ordered=[...(members||[])].sort((a,b)=>(a.role==='LEADER'?-1:1)-(b.role==='LEADER'?-1:1)).map(m=>m.member_name)
+      const {data:rows,error:pointError}=await supabase.from('survey_points').select('*').eq('session_id',session.id).order('created_at',{ascending:true})
+      if(pointError)throw pointError
+      const points=(rows||[]) as ExportPoint[]
+      const ids=points.map(p=>p.id)
+      if(ids.length){
+        const {data:photos,error:photoError}=await supabase.from('point_photos').select('point_id,photo_url,order_index').in('point_id',ids)
+        if(photoError)throw new Error('Data titik terbaca, tetapi foto gagal dimuat: '+photoError.message)
+        const photoMap:Record<string,{photo_url:string;order_index:number}[]>={}
+        for(const photo of photos||[]){const list=photoMap[photo.point_id]||[];list.push({photo_url:photo.photo_url,order_index:photo.order_index});photoMap[photo.point_id]=list}
+        for(const point of points)point.photos=(photoMap[point.id]||[]).sort((a,b)=>a.order_index-b.order_index)
+      }
+      const data:ExportSession={survey_type:session.survey_type,study_area:session.study_area,survey_date:session.survey_date,weather:session.weather,creator_name:session.creator_name,segments_list:session.segments_list,session_code:session.session_code}
+      if(kind==='xlsx')await exportExcel(data,points,ordered)
+      else if(kind==='kml')await exportKml(data,points)
+      else await exportKmz(data,points)
+      setNotice('Ekspor '+kind.toUpperCase()+' untuk sesi '+session.session_code+' berhasil dibuat.')
+    }catch(e:any){setError(e.message||'Ekspor gagal. Silakan coba kembali.')}
+    finally{setExportingSession(null)}
+  }
   async function deleteSession(){
     const target=deleteTarget;if(!target||!supabase||!user)return
     if(target.my_role!=='LEADER'){setDeleteError('Hanya ketua tim yang dapat menghapus sesi.');return}
@@ -190,7 +217,7 @@ export default function App(){
   <article className="session-summary-card cyan"><div className="session-summary-icon"><Activity size={18}/></div><div><span>Sesi terbuka</span><strong>{sessions.filter(s=>!s.is_locked).length}</strong><small>Belum dikunci</small></div></article>
   <article className="session-summary-card emerald"><div className="session-summary-icon"><MapPin size={18}/></div><div><span>Total titik</span><strong>{sessions.reduce((total,s)=>total+(s.points_count||0),0)}</strong><small>Inventaris di semua sesi</small></div></article>
   <article className="session-summary-card amber"><div className="session-summary-icon"><Lock size={18}/></div><div><span>Sesi terkunci</span><strong>{sessions.filter(s=>s.is_locked).length}</strong><small>Input telah dikunci</small></div></article>
-</div><div className="session-tools"><div className="search-box"><Search size={17}/><input placeholder="Cari lokasi atau kode sesi" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-button" onClick={()=>{setJoinOpen(true);setError('')}}><Users size={17}/> Gabung sesi</button></div>{busy&&<div className="loading"><LoaderCircle className="spin"/> Memuat data…</div>}{visibleSessions.length===0&&!busy?<div className="empty-state"><ClipboardList size={28}/><b>Belum ada sesi survei</b><p>Buat sesi baru atau bergabung menggunakan kode sesi dari ketua tim.</p><div><button className="primary-button" onClick={()=>{setSelectedRoadId('');setStudyArea('');setSurveyType('RUAS');setCreateOpen(true)}}><Plus size={17}/> Buat sesi</button><button className="secondary-button" onClick={()=>setJoinOpen(true)}>Gabung dengan kode</button></div></div>:<div className="session-list">{visibleSessions.map(s=><article className="session-card" key={s.id}><div className="session-icon"><ClipboardList size={20}/></div><div className="session-info"><h3>{s.study_area}</h3><p>{s.survey_type==='RUAS'?'Survei Ruas Jalan':'Survei Simpang'} · <b className="session-code-inline">{s.session_code}</b> <button type="button" className="copy-code-button" onClick={()=>copySessionCode(s.session_code)}>Salin kode</button></p><div className="session-meta"><span><MapPin size={14}/>{s.points_count??0} titik</span><span><CalendarDays size={14}/>{s.survey_date}</span><span><Users size={14}/>{s.my_role==='LEADER'?'Ketua Tim':'Anggota'}</span></div></div><span className={'status '+(s.is_locked?'done':'live')}>{s.is_locked?'Terkunci':'Aktif'}</span>{s.my_role==='LEADER'&&<button type="button" className="session-delete-button" title="Hapus sesi (Ketua Tim)" onClick={()=>{setDeleteTarget(s);setDeleteError('')}}><Trash2 size={16}/> Hapus</button>}<button className="icon-button arrow" title="Detail sesi" onClick={()=>{setActive('Peta Inventaris');setSelectedSession(s)}}><ChevronRight size={18}/></button></article>)}</div>}</section>}</div></main>
+</div><div className="session-tools"><div className="search-box"><Search size={17}/><input placeholder="Cari lokasi atau kode sesi" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-button" onClick={()=>{setJoinOpen(true);setError('')}}><Users size={17}/> Gabung sesi</button></div>{busy&&<div className="loading"><LoaderCircle className="spin"/> Memuat data…</div>}{visibleSessions.length===0&&!busy?<div className="empty-state"><ClipboardList size={28}/><b>Belum ada sesi survei</b><p>Buat sesi baru atau bergabung menggunakan kode sesi dari ketua tim.</p><div><button className="primary-button" onClick={()=>{setSelectedRoadId('');setStudyArea('');setSurveyType('RUAS');setCreateOpen(true)}}><Plus size={17}/> Buat sesi</button><button className="secondary-button" onClick={()=>setJoinOpen(true)}>Gabung dengan kode</button></div></div>:<div className="session-list">{visibleSessions.map(s=><article className="session-card" key={s.id}><div className="session-icon"><ClipboardList size={20}/></div><div className="session-info"><h3>{s.study_area}</h3><p>{s.survey_type==='RUAS'?'Survei Ruas Jalan':'Survei Simpang'} · <b className="session-code-inline">{s.session_code}</b> <button type="button" className="copy-code-button" onClick={()=>copySessionCode(s.session_code)}>Salin kode</button></p><div className="session-meta"><span><MapPin size={14}/>{s.points_count??0} titik</span><span><CalendarDays size={14}/>{s.survey_date}</span><span><Users size={14}/>{s.my_role==='LEADER'?'Ketua Tim':'Anggota'}</span></div></div><div className="session-export-actions" aria-label="Ekspor data sesi"><button type="button" className="session-export-button" title="Unduh Excel dengan foto dokumentasi" disabled={!!exportingSession} onClick={e=>{e.stopPropagation();void exportSessionShortcut(s,'xlsx')}}><FileDown size={14}/><span>{exportingSession===s.id?'Proses…':'Excel'}</span></button><button type="button" className="session-export-button" title="Unduh KML" disabled={!!exportingSession} onClick={e=>{e.stopPropagation();void exportSessionShortcut(s,'kml')}}><FileDown size={14}/><span>KML</span></button><button type="button" className="session-export-button" title="Unduh KMZ dengan foto tertanam" disabled={!!exportingSession} onClick={e=>{e.stopPropagation();void exportSessionShortcut(s,'kmz')}}><FileDown size={14}/><span>KMZ</span></button></div><span className={'status '+(s.is_locked?'done':'live')}>{s.is_locked?'Terkunci':'Aktif'}</span>{s.my_role==='LEADER'&&<button type="button" className="session-delete-button" title="Hapus sesi (Ketua Tim)" onClick={()=>{setDeleteTarget(s);setDeleteError('')}}><Trash2 size={16}/> Hapus</button>}<button className="icon-button arrow" title="Detail sesi" onClick={()=>{setActive('Peta Inventaris');setSelectedSession(s)}}><ChevronRight size={18}/></button></article>)}</div>}</section>}</div></main>
   {accountDeleteOpen&&<Modal title="Hapus akun SIJAL?" onClose={()=>{if(!accountDeleteBusy)setAccountDeleteOpen(false)}}><form onSubmit={deleteOwnAccount} className="form-stack account-delete-form">
   <div className="account-delete-warning"><AlertCircle size={22}/><div><strong>Penghapusan permanen dan tidak dapat dibatalkan</strong><p>Akun login Anda akan dihapus. Titik inventaris yang Anda catat, foto terkait, sesi yang Anda buat, keanggotaan, dan lokasi live tracking milik Anda juga akan dihapus. Data milik anggota lain di sesi yang bukan Anda buat tetap dipertahankan.</p></div></div>
   <label>Konfirmasi kata sandi<input type="password" required autoComplete="current-password" value={accountDeletePassword} onChange={e=>setAccountDeletePassword(e.target.value)} placeholder="Masukkan kata sandi akun"/></label>
