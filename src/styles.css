@@ -190,3 +190,11 @@
 .map-export-menu button:hover:not(:disabled){background:#eef8ff;color:#078bc7}
 .map-export-menu button:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.map-export-dropdown{flex:1 1 calc(50% - 8px)}.map-export-trigger{width:100%;justify-content:center}.map-export-menu{left:0;right:auto;min-width:100%}}
+
+
+/* Floating quick action on the inventory map */
+.map-floating-add{position:absolute;right:18px;bottom:54px;z-index:650;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 18px;border:0;border-radius:12px;background:#0798d2;color:#fff;font-size:14px;font-weight:750;box-shadow:0 7px 22px #075b8d38;cursor:pointer;transition:transform .15s,background .15s}
+.map-floating-add:hover:not(:disabled){background:#087fb8;transform:translateY(-2px)}
+.map-floating-add:disabled{background:#9aafbf;cursor:not-allowed;box-shadow:none}
+.map-floating-add svg{flex-shrink:0}
+@media(max-width:700px){.map-floating-add{right:13px;bottom:48px;padding:12px 15px;border-radius:999px;font-size:13px}.map-floating-add span{display:inline}}
