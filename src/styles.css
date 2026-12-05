@@ -223,3 +223,11 @@
 .account-delete-warning strong{font-size:13px}
 .account-delete-warning p{font-size:11px;line-height:1.7;color:#79565b;margin:7px 0 0}
 @media(max-width:620px){.settings-profile-card,.settings-panel{padding:15px}.settings-profile-avatar{width:48px;height:48px}.settings-profile-info h2{font-size:17px}.settings-danger-row{align-items:stretch;flex-direction:column}.settings-danger-row .danger-button{justify-content:center}.account-delete-form .modal-actions{flex-direction:column-reverse}.account-delete-form .modal-actions button{width:100%;justify-content:center}}
+
+.profile-photo-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.profile-photo-upload{position:relative;overflow:hidden;cursor:pointer;padding:8px 12px;font-size:11px}
+.profile-photo-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.profile-photo-help,.profile-photo-message{display:block;margin-top:7px;font-size:10px;line-height:1.5}
+.profile-photo-help{color:#8194a9}.profile-photo-message.error-text{color:#c43e4b}.profile-photo-message.success-text{color:#16845a}
+.settings-profile-avatar{overflow:hidden}.settings-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.surveyor-bubble .sijal-location-avatar-img,.team-surveyor-bubble .sijal-location-avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;transform:rotate(45deg);border:0}
