@@ -179,3 +179,14 @@
     flex:1 1 100%;
   }
 }
+
+
+/* Peta Inventaris: satu pintasan ekspor dengan pilihan format */
+.map-export-dropdown{position:relative;display:inline-flex;align-items:center}
+.map-export-trigger{height:100%;min-height:40px}
+.map-export-trigger:disabled{opacity:.7;cursor:wait}
+.map-export-menu{position:absolute;top:calc(100% + 7px);right:0;z-index:1200;min-width:178px;padding:6px;background:#fff;border:1px solid #dce8f2;border-radius:11px;box-shadow:0 12px 30px #0a2e5c22;display:grid;gap:3px}
+.map-export-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;border:0;border-radius:7px;background:transparent;color:#244b6c;font-size:12px;font-weight:600;text-align:left;white-space:nowrap}
+.map-export-menu button:hover:not(:disabled){background:#eef8ff;color:#078bc7}
+.map-export-menu button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){.map-export-dropdown{flex:1 1 calc(50% - 8px)}.map-export-trigger{width:100%;justify-content:center}.map-export-menu{left:0;right:auto;min-width:100%}}
