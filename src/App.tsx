@@ -10,7 +10,7 @@ type SessionRow = {
   study_area: string; survey_date: string; weather: string | null; segments_list: string[]; is_locked: boolean; road_segment_id?: string|null; road_name_snapshot?: string|null; road_code_snapshot?: string|null; road_regency_snapshot?: string|null; road_district_snapshot?: string|null; road_type_snapshot?: string|null;
   created_at: string; my_role?: string; points_count?: number
 }
-const navItems = [{label:'Rencana Inventaris Jalan',icon:Route},{label:'Sesi Survei',icon:ClipboardList},{label:'Peta Inventaris',icon:Map},{label:'Tim Surveyor',icon:Users},{label:'Dashboard Analisis',icon:BarChart3},{label:'Pengaturan',icon:Settings}]
+const navItems = [{label:'Rencana Inventaris Jalan',icon:Route},{label:'Sesi Survei',icon:ClipboardList},{label:'Tim Surveyor',icon:Users},{label:'Dashboard Analisis',icon:BarChart3},{label:'Pengaturan',icon:Settings}]
 const weatherOptions=['Cerah','Berawan','Mendung','Gerimis','Hujan']
 const today=()=>new Date().toISOString().slice(0,10)
 const logoUrl=`${import.meta.env.BASE_URL}sijal-logo.svg`
