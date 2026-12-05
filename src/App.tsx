@@ -26,6 +26,7 @@ export default function App(){
   const [surveyType,setSurveyType]=useState('RUAS'),[studyArea,setStudyArea]=useState(''),[surveyDate,setSurveyDate]=useState(today()),[weather,setWeather]=useState('Cerah'),[weatherNote,setWeatherNote]=useState('')
   const [selectedSimpangRoadIds,setSelectedSimpangRoadIds]=useState<string[]>([]),[joinCode,setJoinCode]=useState(''),[masterRoads,setMasterRoads]=useState<{id:string;road_code:string;name:string;regency:string;district:string;road_type:string}[]>([]),[selectedRoadId,setSelectedRoadId]=useState('')
   const [search,setSearch]=useState(''),[selectedSession,setSelectedSession]=useState<SessionRow|null>(null),[linkSessionTarget,setLinkSessionTarget]=useState<SessionRow|null>(null),[linkRoadId,setLinkRoadId]=useState(''),[linkBusy,setLinkBusy]=useState(false)
+  const [accountDeleteOpen,setAccountDeleteOpen]=useState(false),[accountDeletePassword,setAccountDeletePassword]=useState(''),[accountDeletePhrase,setAccountDeletePhrase]=useState(''),[accountDeleteBusy,setAccountDeleteBusy]=useState(false),[accountDeleteError,setAccountDeleteError]=useState('')
 
   useEffect(()=>{ if(!supabase)return; supabase.auth.getSession().then(({data})=>setUser(data.session?.user??null)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user??null));return()=>subscription.unsubscribe()},[])
   useEffect(()=>{if(user)loadSessions()},[user])
