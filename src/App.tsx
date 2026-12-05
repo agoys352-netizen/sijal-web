@@ -100,9 +100,9 @@ export default function App(){
       if(ids.length){
         const {data:photos,error:photoError}=await supabase.from('point_photos').select('point_id,photo_url,order_index').in('point_id',ids)
         if(photoError)throw new Error('Data titik terbaca, tetapi foto gagal dimuat: '+photoError.message)
-        const photoMap=new Map<string,{photo_url:string;order_index:number}[]>()
-        for(const photo of photos||[]){const list=photoMap.get(photo.point_id)||[];list.push({photo_url:photo.photo_url,order_index:photo.order_index});photoMap.set(photo.point_id,list)}
-        for(const point of points)point.photos=(photoMap.get(point.id)||[]).sort((a,b)=>a.order_index-b.order_index)
+        const photoMap:Record<string,{photo_url:string;order_index:number}[]>={}
+        for(const photo of photos||[]){const list=photoMap[photo.point_id]||[];list.push({photo_url:photo.photo_url,order_index:photo.order_index});photoMap[photo.point_id]=list}
+        for(const point of points)point.photos=(photoMap[point.id]||[]).sort((a,b)=>a.order_index-b.order_index)
       }
       const data:ExportSession={survey_type:session.survey_type,study_area:session.study_area,survey_date:session.survey_date,weather:session.weather,creator_name:session.creator_name,segments_list:session.segments_list,session_code:session.session_code}
       if(kind==='xlsx')await exportExcel(data,points,ordered)
