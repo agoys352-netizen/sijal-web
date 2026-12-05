@@ -239,7 +239,7 @@
 
 /* Export shortcuts on each session card */
 .session-export-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.session-export-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 10px;border:1px solid #d7e6f4;border-radius:9px;background:#f7fbff;color:#15558a;font:600 12px inherit;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.session-export-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 10px;border:1px solid #d7e6f4;border-radius:9px;background:#f7fbff;color:#15558a;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
 .session-export-button:hover:not(:disabled){background:#eaf5ff;border-color:#8fc8ee}
 .session-export-button:disabled{opacity:.55;cursor:wait}
 @media(max-width:1050px){.session-export-actions{flex-wrap:wrap;justify-content:flex-end}.session-export-button{padding:0 8px}}
