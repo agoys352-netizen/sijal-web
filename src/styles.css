@@ -231,3 +231,8 @@
 .profile-photo-help{color:#8194a9}.profile-photo-message.error-text{color:#c43e4b}.profile-photo-message.success-text{color:#16845a}
 .settings-profile-avatar{overflow:hidden}.settings-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .surveyor-bubble .sijal-location-avatar-img,.team-surveyor-bubble .sijal-location-avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;transform:rotate(45deg);border:0}
+
+
+/* Keep optional profile photos strictly contained in live-location marker bounds. */
+.surveyor-bubble.sijal-avatar-marker,.team-surveyor-bubble.sijal-avatar-marker{overflow:hidden!important;border-radius:50%!important;transform:none!important;isolation:isolate;}
+.surveyor-bubble.sijal-avatar-marker .sijal-location-avatar-img,.team-surveyor-bubble.sijal-avatar-marker .sijal-location-avatar-img{display:block!important;position:static!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important;margin:0!important;padding:0!important;}
