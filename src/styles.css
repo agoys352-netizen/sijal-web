@@ -236,3 +236,11 @@
 /* Keep optional profile photos strictly contained in live-location marker bounds. */
 .surveyor-bubble.sijal-avatar-marker,.team-surveyor-bubble.sijal-avatar-marker{overflow:hidden!important;border-radius:50%!important;transform:none!important;isolation:isolate;}
 .surveyor-bubble.sijal-avatar-marker .sijal-location-avatar-img,.team-surveyor-bubble.sijal-avatar-marker .sijal-location-avatar-img{display:block!important;position:static!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;transform:none!important;margin:0!important;padding:0!important;}
+
+/* Export shortcuts on each session card */
+.session-export-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.session-export-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 10px;border:1px solid #d7e6f4;border-radius:9px;background:#f7fbff;color:#15558a;font:600 12px inherit;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.session-export-button:hover:not(:disabled){background:#eaf5ff;border-color:#8fc8ee}
+.session-export-button:disabled{opacity:.55;cursor:wait}
+@media(max-width:1050px){.session-export-actions{flex-wrap:wrap;justify-content:flex-end}.session-export-button{padding:0 8px}}
+@media(max-width:760px){.session-export-actions{width:100%;justify-content:flex-start;order:5;margin-top:8px}.session-card{flex-wrap:wrap}.session-export-button{min-height:32px}}
