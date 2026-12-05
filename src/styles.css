@@ -198,3 +198,28 @@
 .map-floating-add:disabled{background:#9aafbf;cursor:not-allowed;box-shadow:none}
 .map-floating-add svg{flex-shrink:0}
 @media(max-width:700px){.map-floating-add{right:13px;bottom:48px;padding:12px 15px;border-radius:999px;font-size:13px}.map-floating-add span{display:inline}}
+
+/* Pengaturan akun dan opsi hapus akun mandiri */
+.settings-page{display:grid;gap:16px;max-width:920px}
+.settings-profile-card,.settings-panel{background:#fff;border:1px solid #e4edf5;border-radius:16px;padding:20px;box-shadow:0 3px 12px #0a2e5c06}
+.settings-profile-card{display:flex;align-items:center;gap:16px}
+.settings-profile-avatar{width:58px;height:58px;display:grid;place-items:center;border-radius:16px;background:#eaf6ff;color:#078bc7;flex-shrink:0}
+.settings-profile-info{min-width:0}
+.settings-section-label{font-size:10px;letter-spacing:1px;color:#7891a9;font-weight:800}
+.settings-profile-info h2{font-size:20px;color:#173b5e;margin:5px 0}
+.settings-profile-info p{font-size:13px;color:#7b8da4;margin:0 0 8px;overflow-wrap:anywhere}
+.settings-account-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#16845a;background:#eaf8f0;border-radius:20px;padding:5px 9px}
+.settings-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#7892aa}
+.settings-panel-heading h3{font-size:15px;color:#173b5e;margin:0 0 5px}
+.settings-panel-heading p{font-size:12px;color:#8194a9;margin:0}
+.settings-panel-heading img{width:42px;height:42px;object-fit:contain}
+.settings-danger-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:17px;margin-top:17px;border-top:1px solid #edf2f7}
+.settings-danger-row strong{font-size:13px;color:#b63c45}
+.settings-danger-row p{font-size:11px;color:#8193a7;line-height:1.6;margin:5px 0 0;max-width:540px}
+.settings-about-foot{display:flex;justify-content:space-between;gap:12px;margin-top:14px;padding-top:13px;border-top:1px solid #edf2f7;color:#8496a9;font-size:11px}
+.account-delete-form{gap:14px}
+.account-delete-warning{display:flex;align-items:flex-start;gap:12px;padding:14px;background:#fff4f3;border:1px solid #f3d2d0;border-radius:12px;color:#bb3d45}
+.account-delete-warning svg{flex:0 0 auto}
+.account-delete-warning strong{font-size:13px}
+.account-delete-warning p{font-size:11px;line-height:1.7;color:#79565b;margin:7px 0 0}
+@media(max-width:620px){.settings-profile-card,.settings-panel{padding:15px}.settings-profile-avatar{width:48px;height:48px}.settings-profile-info h2{font-size:17px}.settings-danger-row{align-items:stretch;flex-direction:column}.settings-danger-row .danger-button{justify-content:center}.account-delete-form .modal-actions{flex-direction:column-reverse}.account-delete-form .modal-actions button{width:100%;justify-content:center}}
