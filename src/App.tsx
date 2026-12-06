@@ -93,17 +93,29 @@ export default function App(){
       const {data:members,error:memberError}=await supabase.from('session_members').select('member_name,role').eq('session_id',session.id)
       if(memberError)throw memberError
       const ordered=[...(members||[])].sort((a,b)=>(a.role==='LEADER'?-1:1)-(b.role==='LEADER'?-1:1)).map(m=>m.member_name)
-      const {data:rows,error:pointError}=await supabase.from('survey_points').select('*').eq('session_id',session.id).order('created_at',{ascending:true})
-      if(pointError)throw pointError
-      const points=(rows||[]) as ExportPoint[]
-      const ids=points.map(p=>p.id)
-      if(ids.length){
+      // Supabase REST commonly caps a response at 1,000 rows. Page explicitly so
+      // exports from large field sessions do not silently omit later survey points.
+      const points:ExportPoint[]=[]
+      const pageSize=500
+      for(let offset=0;;offset+=pageSize){
+        const {data:rows,error:pointError}=await supabase.from('survey_points').select('*').eq('session_id',session.id).order('created_at',{ascending:true}).order('id',{ascending:true}).range(offset,offset+pageSize-1)
+        if(pointError)throw pointError
+        const page=(rows||[]) as ExportPoint[]
+        points.push(...page)
+        if(page.length<pageSize)break
+      }
+      // Fetch photo references in bounded batches to keep URL/filter payloads
+      // small while retaining every photo associated with the exported points.
+      const photoMap:Record<string,{photo_url:string;order_index:number}[]>={}
+      const photoBatchSize=200
+      for(let offset=0;offset<points.length;offset+=photoBatchSize){
+        const ids=points.slice(offset,offset+photoBatchSize).map(p=>p.id)
+        if(!ids.length)continue
         const {data:photos,error:photoError}=await supabase.from('point_photos').select('point_id,photo_url,order_index').in('point_id',ids)
         if(photoError)throw new Error('Data titik terbaca, tetapi foto gagal dimuat: '+photoError.message)
-        const photoMap:Record<string,{photo_url:string;order_index:number}[]>={}
         for(const photo of photos||[]){const list=photoMap[photo.point_id]||[];list.push({photo_url:photo.photo_url,order_index:photo.order_index});photoMap[photo.point_id]=list}
-        for(const point of points)point.photos=(photoMap[point.id]||[]).sort((a,b)=>a.order_index-b.order_index)
       }
+      for(const point of points)point.photos=(photoMap[point.id]||[]).sort((a,b)=>a.order_index-b.order_index)
       const data:ExportSession={survey_type:session.survey_type,study_area:session.study_area,survey_date:session.survey_date,weather:session.weather,creator_name:session.creator_name,segments_list:session.segments_list,session_code:session.session_code}
       if(kind==='xlsx')await exportExcel(data,points,ordered)
       else if(kind==='kml')await exportKml(data,points)
