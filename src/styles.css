@@ -251,3 +251,9 @@
 .profile-edit-photo-row p{margin:4px 0 10px;color:#71849b;font-size:12px}
 .profile-edit-photo-row .settings-profile-avatar{width:58px;height:58px;flex:0 0 58px}
 .profile-edit-form .profile-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Explicit session-opening action, including touch devices */
+.session-open-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 12px;border:1px solid #cfe2f2;border-radius:10px;background:#f6fbff;color:#15558a;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.session-open-button:hover{background:#e9f5ff;border-color:#8fc8ee}
+.session-open-button span{display:inline}
+@media(max-width:720px){.session-open-button{order:6;min-height:42px;padding:0 15px;margin-top:6px}.session-card{cursor:default}}
