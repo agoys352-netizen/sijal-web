@@ -20,7 +20,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install dependencies
         run: npm install
@@ -31,11 +30,10 @@ jobs:
           npm run build
 
       - name: Assemble Windows local package
-        shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path package/SIJAL | Out-Null
-          Copy-Item -Path dist/* -Destination package/SIJAL -Recurse -Force
-          @'
+          mkdir -p package/SIJAL
+          cp -R dist/. package/SIJAL/
+          cat > package/Jalankan-SIJAL.bat <<'EOF'
           @echo off
           title SIJAL Local
           cd /d "%~dp0"
@@ -48,8 +46,8 @@ jobs:
           echo.
           powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0server.ps1"
           pause
-          '@ | Set-Content -Encoding ASCII package/Jalankan-SIJAL.bat
-          @'
+          EOF
+          cat > package/server.ps1 <<'EOF'
           $ErrorActionPreference = "Stop"
           $root = Join-Path $PSScriptRoot "SIJAL"
           $prefix = "http://127.0.0.1:4173/"
@@ -105,8 +103,8 @@ jobs:
             $listener.Stop()
             $listener.Close()
           }
-          '@ | Set-Content -Encoding UTF8 package/server.ps1
-          @'
+          EOF
+          cat > package/README.txt <<'EOF'
           SIJAL LOCAL - PAKET WINDOWS
 
           CARA MENJALANKAN
@@ -129,7 +127,7 @@ jobs:
           Paket ini bukan aplikasi offline penuh.
           Gunakan hanya komputer yang dipercaya dan jangan membagikan
           kredensial akun SIJAL kepada orang lain.
-          '@ | Set-Content -Encoding UTF8 package/README.txt
+          EOF
       - name: Create ZIP
         run: |
           cd package
