@@ -1,0 +1,144 @@
+name: Build SIJAL Local ZIP
+
+on:
+  push:
+    branches:
+      - local-package-build
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build for relative local paths
+        run: |
+          sed -i "s|base: '/sijal-web/'|base: './'|" vite.config.ts
+          npm run build
+
+      - name: Assemble Windows local package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package/SIJAL | Out-Null
+          Copy-Item -Path dist/* -Destination package/SIJAL -Recurse -Force
+          @'
+          @echo off
+          title SIJAL Local
+          cd /d "%~dp0"
+          echo ========================================
+          echo       SIJAL - SISTEM INVENTARISASI JALAN
+          echo ========================================
+          echo.
+          echo Menjalankan SIJAL pada komputer ini...
+          echo Jangan tutup jendela ini selama SIJAL digunakan.
+          echo.
+          powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0server.ps1"
+          pause
+          '@ | Set-Content -Encoding ASCII package/Jalankan-SIJAL.bat
+          @'
+          $ErrorActionPreference = "Stop"
+          $root = Join-Path $PSScriptRoot "SIJAL"
+          $prefix = "http://127.0.0.1:4173/"
+          $listener = [System.Net.HttpListener]::new()
+          $listener.Prefixes.Add($prefix)
+          try {
+            $listener.Start()
+            Start-Process $prefix
+            Write-Host "SIJAL berjalan di $prefix"
+            Write-Host "Tekan Ctrl+C untuk menghentikan server."
+            while ($listener.IsListening) {
+              $context = $listener.GetContext()
+              try {
+                $relative = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath.TrimStart("/"))
+                if ([string]::IsNullOrWhiteSpace($relative)) { $relative = "index.html" }
+                $candidate = [IO.Path]::GetFullPath((Join-Path $root $relative))
+                $rootFull = [IO.Path]::GetFullPath($root)
+                if (-not $candidate.StartsWith($rootFull, [StringComparison]::OrdinalIgnoreCase)) {
+                  $context.Response.StatusCode = 403
+                  $context.Response.Close()
+                  continue
+                }
+                if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) {
+                  $candidate = Join-Path $root "index.html"
+                }
+                $ext = [IO.Path]::GetExtension($candidate).ToLowerInvariant()
+                $mime = switch ($ext) {
+                  ".html" { "text/html; charset=utf-8" }
+                  ".js" { "text/javascript; charset=utf-8" }
+                  ".css" { "text/css; charset=utf-8" }
+                  ".svg" { "image/svg+xml" }
+                  ".png" { "image/png" }
+                  ".jpg" { "image/jpeg" }
+                  ".jpeg" { "image/jpeg" }
+                  ".webp" { "image/webp" }
+                  ".ico" { "image/x-icon" }
+                  ".json" { "application/json" }
+                  ".woff" { "font/woff" }
+                  ".woff2" { "font/woff2" }
+                  default { "application/octet-stream" }
+                }
+                $bytes = [IO.File]::ReadAllBytes($candidate)
+                $context.Response.ContentType = $mime
+                $context.Response.ContentLength64 = $bytes.Length
+                $context.Response.Headers.Add("Cache-Control", "no-cache")
+                $context.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+                $context.Response.OutputStream.Close()
+              } catch {
+                try { $context.Response.StatusCode = 500; $context.Response.Close() } catch {}
+              }
+            }
+          } finally {
+            $listener.Stop()
+            $listener.Close()
+          }
+          '@ | Set-Content -Encoding UTF8 package/server.ps1
+          @'
+          SIJAL LOCAL - PAKET WINDOWS
+
+          CARA MENJALANKAN
+          1. Ekstrak seluruh isi file ZIP ke sebuah folder.
+          2. Pastikan folder SIJAL dan file Jalankan-SIJAL.bat berada pada folder yang sama.
+          3. Klik dua kali Jalankan-SIJAL.bat.
+          4. Browser akan membuka SIJAL pada alamat http://127.0.0.1:4173.
+          5. Biarkan jendela hitam tetap terbuka selama aplikasi digunakan.
+          6. Untuk menghentikan aplikasi, tekan Ctrl+C pada jendela tersebut.
+
+          KEBUTUHAN
+          - Windows 10/11 dengan Windows PowerShell.
+          - Browser Chrome atau Microsoft Edge.
+          - Koneksi internet untuk Supabase dan peta OpenStreetMap.
+
+          CATATAN
+          Paket ini menjalankan antarmuka SIJAL dari komputer lokal.
+          Data akun, sesi survei, foto, dan data inventaris tetap menggunakan
+          layanan Supabase yang telah dikonfigurasi pada proyek SIJAL.
+          Paket ini bukan aplikasi offline penuh.
+          Gunakan hanya komputer yang dipercaya dan jangan membagikan
+          kredensial akun SIJAL kepada orang lain.
+          '@ | Set-Content -Encoding UTF8 package/README.txt
+      - name: Create ZIP
+        run: |
+          cd package
+          zip -r ../SIJAL-LOCAL-WINDOWS.zip .
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIJAL-LOCAL-WINDOWS
+          path: SIJAL-LOCAL-WINDOWS.zip
+          if-no-files-found: error
+          retention-days: 14
